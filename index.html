@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Palm Desert Dashboard</title>
+  <script src="./config.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #241610;
+      --bg-warm: #5b3220;
+      --terracotta: #c86d44;
+      --sand: #e7c6a5;
+      --cream: #fdf6ee;
+      --muted: #dec4ac;
+      --glass: rgba(36, 22, 16, 0.62);
+      --glass-border: rgba(231, 198, 165, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--cream);
+      background: linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-warm) 55%, #9e5633 100%);
+      user-select: none; -webkit-user-select: none;
+    }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(26, 15, 10, 0.55);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .brand { font-size: 1.2rem; font-weight: 600; letter-spacing: 0.3px; color: var(--cream); }
+    .brand span { color: var(--sand); font-weight: 400; margin-left: 8px; font-size: 0.92rem; }
+    .nav { display: flex; gap: 10px; }
+    .nav-btn {
+      background: transparent; color: var(--muted);
+      border: 1px solid transparent; padding: 8px 16px;
+      border-radius: 99px; font-size: 0.92rem; font-weight: 500; cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--terracotta); color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .page {
+      height: 100%; padding: 80px 28px 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      overflow-y: auto;
+    }
+
+    .hero {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 24px 32px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .hero h1 { font-size: 2.35rem; font-weight: 600; letter-spacing: -0.5px; line-height: 1.1; }
+    .hero p { font-size: 1.05rem; color: var(--muted); margin-top: 6px; }
+    .clock-big { text-align: right; flex-shrink: 0; }
+    .clock-time { font-size: 2.85rem; font-weight: 300; line-height: 1; color: var(--sand); }
+    .clock-date { font-size: 0.95rem; color: var(--muted); margin-top: 6px; }
+    .cta-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .cta-btn {
+      background: var(--terracotta); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .cta-btn.secondary {
+      background: rgba(231, 198, 165, 0.14); color: var(--cream);
+      border: 1px solid var(--glass-border);
+    }
+
+    .ticker-wrap {
+      background: rgba(200, 109, 68, 0.18);
+      border: 1px solid rgba(231, 198, 165, 0.32);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .ticker-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .ticker-pill {
+      flex-shrink: 0;
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.9px; font-weight: 700;
+      padding: 5px 10px; border-radius: 99px;
+      background: var(--terracotta); color: #fff;
+    }
+    .ticker-body { min-width: 0; }
+    .ticker-title {
+      font-size: 1.05rem; font-weight: 600; color: var(--cream);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ticker-meta { font-size: 0.85rem; color: var(--sand); margin-top: 2px; }
+    .ticker-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ticker-count { font-size: 0.78rem; color: var(--muted); margin-right: 4px; }
+    .ticker-btn {
+      background: rgba(231, 198, 165, 0.14); color: var(--cream);
+      border: 1px solid var(--glass-border);
+      width: 30px; height: 30px; border-radius: 8px;
+      font-size: 1rem; line-height: 1; cursor: pointer;
+    }
+
+    .weather-section { margin-top: auto; }
+    .section-label {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--sand); font-weight: 700; margin-bottom: 8px;
+    }
+    .weather-slider {
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    }
+    .weather-card {
+      flex: 0 0 126px; scroll-snap-align: start;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: center;
+    }
+    .w-day { font-size: 0.88rem; font-weight: 600; color: var(--sand); }
+    .w-icon { font-size: 2rem; margin: 8px 0 4px; }
+    .w-desc { font-size: 0.76rem; color: var(--muted); margin-bottom: 8px; min-height: 16px; }
+    .w-temps { font-size: 1rem; font-weight: 600; }
+    .w-low { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 0.9rem; }
+
+    .visitor-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px; margin-top: 8px;
+    }
+    .visitor-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .badge {
+      display: inline-block; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.8px; font-weight: 700; padding: 4px 10px;
+      border-radius: 99px; background: rgba(231, 198, 165, 0.16); color: var(--sand);
+    }
+    .badge.now { background: #d97736; color: #fff; }
+    .visitor-name { font-size: 1.4rem; font-weight: 600; margin-top: 6px; }
+    .visitor-dates { font-size: 1rem; color: var(--sand); margin-top: 4px; }
+    .visitor-folder {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem; color: var(--muted); margin-top: 8px; word-break: break-all;
+    }
+
+    .slideshow-wrap {
+      position: fixed; inset: 0; z-index: 10; background: #140b07;
+    }
+    .slide {
+      position: absolute; inset: 0; background-size: cover; background-position: center;
+      opacity: 0; transition: opacity 1.2s ease-in-out;
+    }
+    .slide.active { opacity: 1; }
+    .slide-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(20,12,8,0.72) 0%, transparent 40%, rgba(20,12,8,0.45) 100%);
+    }
+    .slide-caption {
+      position: absolute; bottom: 28px; left: 32px; right: 32px;
+      display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
+    }
+    .slide-title { font-size: 1.8rem; font-weight: 600; }
+    .slide-sub { font-size: 1rem; color: var(--sand); margin-top: 4px; }
+    .tap-zone { position: absolute; top: 64px; bottom: 0; width: 25%; z-index: 15; }
+    .tap-left { left: 0; }
+    .tap-right { right: 0; }
+
+    .boot-error {
+      margin: 88px 28px 28px; padding: 24px; border-radius: 18px;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem; color: var(--cream);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    (function () {
+      function showBootError(msg) {
+        var root = document.getElementById("root");
+        if (!root || root.dataset.mounted === "true") return;
+        root.innerHTML = '<div class="boot-error">Startup error:\n' + String(msg) + '</div>';
+      }
+      window.addEventListener("error", function (e) {
+        showBootError(e.error && e.error.stack ? e.error.stack : e.message);
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        showBootError(e.reason && e.reason.stack ? e.reason.stack : e.reason);
+      });
+    })();
+  </script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+    const BASE_CFG = window.APP_CONFIG || {};
+
+    function weatherMeta(code) {
+      if (code === 0) return { icon: "☀️", label: "Sunny" };
+      if (code <= 2) return { icon: "🌤️", label: "Partly Cloudy" };
+      if (code === 3) return { icon: "☁️", label: "Cloudy" };
+      if (code >= 45 && code <= 48) return { icon: "🌫️", label: "Hazy" };
+      if (code >= 51 && code <= 67) return { icon: "🌧️", label: "Rain" };
+      if (code >= 71 && code <= 77) return { icon: "❄️", label: "Snow" };
+      if (code >= 80 && code <= 82) return { icon: "🌦️", label: "Showers" };
+      if (code >= 95) return { icon: "⛈️", label: "Storms" };
+      return { icon: "🌵", label: "Clear" };
+    }
+
+    function parseLocalDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateRange(startIso, endIso) {
+      const opts = { month: "short", day: "numeric" };
+      const s = parseLocalDate(startIso).toLocaleDateString("en-US", opts);
+      const e = parseLocalDate(endIso).toLocaleDateString("en-US", { ...opts, year: "numeric" });
+      return `${s} – ${e}`;
+    }
+
+    function isTodayInRange(startIso, endIso, now) {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return today >= parseLocalDate(startIso).getTime() && today <= parseLocalDate(endIso).getTime();
+    }
+
+    function isUpcomingOrOngoing(endIso, now) {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return parseLocalDate(endIso).getTime() >= today;
+    }
+
+    function resolvePhotoUrl(entry, folder) {
+      return entry.startsWith("http") ? entry : `${folder}${entry}`;
+    }
+
+    function App() {
+      const [cfg, setCfg] = useState(BASE_CFG);
+      const [view, setView] = useState("home");
+      const [selectedVisitor, setSelectedVisitor] = useState(null);
+      const [now, setNow] = useState(() => new Date());
+      const [weather, setWeather] = useState([]);
+      const [weatherError, setWeatherError] = useState(null);
+      const [slideIdx, setSlideIdx] = useState(0);
+      const [highlightIdx, setHighlightIdx] = useState(0);
+
+      useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      // Re-read config.js with cache: "no-store" so tablet picks up edits without WebView cache
+      useEffect(() => {
+        fetch(`./config.js?t=${Date.now()}`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status))))
+          .then((code) => {
+            const runner = new Function("window", `${code}\nreturn window.APP_CONFIG;`);
+            const nextCfg = runner({});
+            if (nextCfg && typeof nextCfg === "object") setCfg(nextCfg);
+          })
+          .catch(() => {});
+      }, []);
+
+      useEffect(() => {
+        const loc = cfg.location || { lat: 33.7689, lon: -116.3408 };
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
+          `&daily=weathercode,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America/Los_Angeles&forecast_days=7`;
+        fetch(url)
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.daily) throw new Error("No forecast data");
+            const days = data.daily.time.map((dateStr, i) => ({
+              dateStr,
+              dayLabel: i === 0 ? "Today" : parseLocalDate(dateStr).toLocaleDateString("en-US", { weekday: "short" }),
+              high: Math.round(data.daily.temperature_2m_max[i]),
+              low: Math.round(data.daily.temperature_2m_min[i]),
+              ...weatherMeta(data.daily.weathercode[i]),
+            }));
+            setWeather(days);
+          })
+          .catch(() => setWeatherError("Weather unavailable (check Wi-Fi)"));
+      }, [cfg.location]);
+
+      const highlights = cfg.highlights || [];
+      const upcomingHighlights = useMemo(
+        () => highlights.filter((h) => isUpcomingOrOngoing(h.endDate || h.startDate, now)),
+        [highlights, now]
+      );
+
+      useEffect(() => {
+        if (view !== "home" || upcomingHighlights.length <= 1) return;
+        const interval = setInterval(
+          () => setHighlightIdx((i) => (i + 1) % upcomingHighlights.length),
+          cfg.highlightsIntervalMs || 7000
+        );
+        return () => clearInterval(interval);
+      }, [view, upcomingHighlights.length, cfg.highlightsIntervalMs]);
+
+      const activeHighlight = upcomingHighlights.length
+        ? upcomingHighlights[highlightIdx % upcomingHighlights.length]
+        : null;
+
+      const visitors = cfg.visitors || [];
+      const activeTodayVisitor = useMemo(
+        () => visitors.find((v) => isTodayInRange(v.startDate, v.endDate, now)) || null,
+        [visitors, now]
+      );
+
+      const slideshowSource = useMemo(() => {
+        const target = selectedVisitor || activeTodayVisitor;
+        if (target && target.photos && target.photos.length > 0) {
+          return {
+            title: target.name,
+            subtitle: formatDateRange(target.startDate, target.endDate),
+            urls: target.photos.map((p) => resolvePhotoUrl(p, target.folder)),
+          };
+        }
+        const generic = cfg.genericSlideshow || { label: "Palm Desert", folder: "photos/generic/", photos: [] };
+        return {
+          title: generic.label,
+          subtitle: target
+            ? `${target.name} — showing Palm Desert photos until folder is populated`
+            : "Palm Desert Living",
+          urls: (generic.photos || []).map((p) => resolvePhotoUrl(p, generic.folder)),
+        };
+      }, [selectedVisitor, activeTodayVisitor, cfg.genericSlideshow]);
+
+      useEffect(() => {
+        if (view !== "slideshow" || slideshowSource.urls.length <= 1) return;
+        const timer = setInterval(
+          () => setSlideIdx((i) => (i + 1) % slideshowSource.urls.length),
+          cfg.slideshowIntervalMs || 9000
+        );
+        return () => clearInterval(timer);
+      }, [view, slideshowSource.urls.length, cfg.slideshowIntervalMs]);
+
+      const openSlideshow = (visitor = null) => {
+        setSelectedVisitor(visitor);
+        setSlideIdx(0);
+        setView("slideshow");
+      };
+
+      const loc = cfg.location || { name: "Palm Desert, CA", zip: "92211" };
+      const timeStr = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+      return (
+        <>
+          <header className="topbar">
+            <div className="brand">
+              {cfg.appTitle || "Palm Desert Dashboard"}
+              <span>{loc.name} · {loc.zip}</span>
+            </div>
+            <nav className="nav">
+              <button className={`nav-btn ${view === "home" ? "active" : ""}`} onClick={() => setView("home")}>
+                Home
+              </button>
+              <button className={`nav-btn ${view === "visitors" ? "active" : ""}`} onClick={() => setView("visitors")}>
+                Upcoming Visitors
+              </button>
+              <button className={`nav-btn ${view === "slideshow" ? "active" : ""}`} onClick={() => openSlideshow(null)}>
+                Slideshow
+              </button>
+            </nav>
+          </header>
+
+          {view === "home" && (
+            <main className="page">
+              <section className="hero">
+                <div>
+                  <h1>{cfg.heroTitle || "Heidi's Christmas Present"}</h1>
+                  <p>
+                    {activeTodayVisitor
+                      ? `Welcome, ${activeTodayVisitor.name}!`
+                      : "Welcome to your desert getaway dashboard."}
+                  </p>
+                  <div className="cta-row">
+                    <button className="cta-btn" onClick={() => setView("visitors")}>
+                      Upcoming Visitors ({visitors.length})
+                    </button>
+                    <button className="cta-btn secondary" onClick={() => openSlideshow(null)}>
+                      Start Slideshow
+                    </button>
+                  </div>
+                </div>
+                <div className="clock-big">
+                  <div className="clock-time">{timeStr}</div>
+                  <div className="clock-date">{dateStr}</div>
+                </div>
+              </section>
+
+              {activeHighlight && (
+                <section className="ticker-wrap" aria-label="Valley Highlights">
+                  <div className="ticker-left">
+                    <span className="ticker-pill">
+                      {activeHighlight.category || "Valley Highlight"}
+                    </span>
+                    <div className="ticker-body">
+                      <div className="ticker-title">{activeHighlight.title}</div>
+                      <div className="ticker-meta">
+                        {activeHighlight.time} · {activeHighlight.venue}
+                      </div>
+                    </div>
+                  </div>
+                  {upcomingHighlights.length > 1 && (
+                    <div className="ticker-controls">
+                      <span className="ticker-count">
+                        {(highlightIdx % upcomingHighlights.length) + 1}/{upcomingHighlights.length}
+                      </span>
+                      <button
+                        className="ticker-btn"
+                        aria-label="Previous highlight"
+                        onClick={() =>
+                          setHighlightIdx((i) => (i - 1 + upcomingHighlights.length) % upcomingHighlights.length)
+                        }
+                      >
+                        ‹
+                      </button>
+                      <button
+                        className="ticker-btn"
+                        aria-label="Next highlight"
+                        onClick={() => setHighlightIdx((i) => (i + 1) % upcomingHighlights.length)}
+                      >
+                        ›
+                      </button>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              <section className="weather-section">
+                <div className="section-label">7-Day Forecast · Palm Desert ({loc.zip})</div>
+                {weatherError ? (
+                  <p style={{ color: "var(--muted)" }}>{weatherError}</p>
+                ) : weather.length === 0 ? (
+                  <p style={{ color: "var(--muted)" }}>Loading forecast...</p>
+                ) : (
+                  <div className="weather-slider">
+                    {weather.map((d) => (
+                      <div className="weather-card" key={d.dateStr}>
+                        <div className="w-day">{d.dayLabel}</div>
+                        <div className="w-icon">{d.icon}</div>
+                        <div className="w-desc">{d.label}</div>
+                        <div className="w-temps">
+                          {d.high}°
+                          <span className="w-low">{d.low}°</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </main>
+          )}
+
+          {view === "visitors" && (
+            <main className="page" style={{ justifyContent: "flex-start" }}>
+              <div className="section-label">Upcoming Visitors · Edit in config.js</div>
+              <div className="visitor-grid">
+                {visitors.map((v) => {
+                  const active = isTodayInRange(v.startDate, v.endDate, now);
+                  return (
+                    <div className="visitor-card" key={v.id}>
+                      <div>
+                        <span className={`badge ${active ? "now" : ""}`}>
+                          {active ? "Visiting Now" : "Upcoming"}
+                        </span>
+                        <div className="visitor-name">{v.name}</div>
+                        <div className="visitor-dates">{formatDateRange(v.startDate, v.endDate)}</div>
+                        <div className="visitor-folder">
+                          Folder: {v.folder} ({v.photos.length} photo{v.photos.length === 1 ? "" : "s"})
+                        </div>
+                      </div>
+                      <button className="cta-btn" onClick={() => openSlideshow(v)}>
+                        View Slideshow
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </main>
+          )}
+
+          {view === "slideshow" && (
+            <div className="slideshow-wrap">
+              {slideshowSource.urls.map((url, i) => (
+                <div
+                  key={url}
+                  className={`slide ${i === slideIdx ? "active" : ""}`}
+                  style={{ backgroundImage: `url(${url})` }}
+                />
+              ))}
+              <div className="slide-overlay" />
+              <div
+                className="tap-zone tap-left"
+                onClick={() =>
+                  setSlideIdx((i) => (i - 1 + slideshowSource.urls.length) % slideshowSource.urls.length)
+                }
+              />
+              <div
+                className="tap-zone tap-right"
+                onClick={() => setSlideIdx((i) => (i + 1) % slideshowSource.urls.length)}
+              />
+              <div className="slide-caption">
+                <div>
+                  <div className="slide-title">{slideshowSource.title}</div>
+                  <div className="slide-sub">{slideshowSource.subtitle}</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: "2rem", fontWeight: 300 }}>{timeStr}</div>
+                  <div style={{ fontSize: "0.95rem", color: "var(--sand)" }}>{dateStr}</div>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    const rootEl = document.getElementById("root");
+    if (!window.APP_CONFIG) {
+      rootEl.innerHTML = '<div class="boot-error">Missing window.APP_CONFIG — check config.js syntax.</div>';
+    } else {
+      rootEl.dataset.mounted = "true";
+      ReactDOM.createRoot(rootEl).render(<App />);
+    }
+  </script>
+</body>
+</html>
